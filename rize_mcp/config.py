@@ -4,11 +4,13 @@ from __future__ import annotations
 
 import os
 from dataclasses import dataclass
+from pathlib import Path
 
 from dotenv import load_dotenv
 
 
 DEFAULT_RIZE_ENDPOINT = "https://api.rize.io/api/v1/graphql"
+REPO_ROOT = Path(__file__).resolve().parent.parent
 
 
 @dataclass(frozen=True)
@@ -22,8 +24,8 @@ class Settings:
 
 def load_settings() -> Settings:
     """Load and validate configuration from environment."""
-    # Makes local development simpler when running with `uv run ...` from repo root.
-    load_dotenv()
+    # Load the repo-local .env deterministically, even if the process starts elsewhere.
+    load_dotenv(REPO_ROOT / ".env")
 
     api_key = (os.getenv("RIZE_API_KEY") or "").strip()
     if not api_key:

@@ -30,7 +30,7 @@ git clone https://github.com/<your-org-or-user>/rize-io-mcp-server.git
 cd rize-io-mcp-server
 ```
 
-2) Create environment file
+2) Create environment file for local development
 
 ```bash
 cp .env.example .env
@@ -50,11 +50,18 @@ uv sync
 
 ## Connect to Claude Code (stdio)
 
+For Claude-managed MCPs, prefer passing the API key in the MCP `env` block. This is more reliable than depending on a repo-local `.env` file after restarting or reopening Claude.
+
 Register server:
 
 ```bash
-claude mcp add-json rize-tracker '{"type":"stdio","command":"uv","args":["run","--directory","/absolute/path/to/rize-io-mcp-server","python","-m","rize_mcp.server"]}'
+claude mcp add-json rize-tracker '{"type":"stdio","command":"uv","args":["run","--directory","/absolute/path/to/rize-io-mcp-server","python","-m","rize_mcp.server"],"env":{"RIZE_API_KEY":"your-rize-api-key"}}'
 ```
+
+Alternative for local development:
+
+- Keep using `.env` in the repo root when running commands manually with `uv run ...`.
+- The server also loads `./.env` from the repository root to make local CLI usage predictable.
 
 List servers:
 
@@ -98,12 +105,20 @@ Environment variables:
 ### Authentication errors
 
 - Confirm API key is active in Rize.
-- Confirm `.env` exists and `RIZE_API_KEY` is set.
+- If Claude launches the MCP, confirm the `rize-tracker` entry includes `RIZE_API_KEY` in its `env` block.
+- If you run the server manually, confirm `.env` exists in the repo root and `RIZE_API_KEY` is set.
 - Restart Claude after changing env values.
+
+### MCP shows `failed` after reopening Claude
+
+- Prefer the MCP `env` configuration shown above instead of relying only on `.env`.
+- Re-run `claude mcp get rize-tracker` or inspect `~/.claude.json` and verify the `env.RIZE_API_KEY` value is present.
+- If you still prefer `.env`, confirm the file still exists at the repository root and contains a valid key.
 
 ## Security
 
 - `.env` is ignored by git and should never be committed.
+- Do not commit `~/.claude.json` or other local MCP config files.
 - If a key is exposed, rotate it immediately in Rize settings.
 - Do not store real API keys in README examples or CLI command history shared publicly.
 
