@@ -10,7 +10,7 @@ readme = "README.md"
 requires-python = ">=3.10"
 dependencies = [
   "httpx",
-  "mcp",
+  "mcp>=1.30,<2",
   "python-dotenv",
 ]
 
